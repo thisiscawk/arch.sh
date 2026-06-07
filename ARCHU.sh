@@ -1,17 +1,18 @@
 #!/bin/bash
-cfdisk -z /dev/sda #nvme0n1
-mkfs.vfat -F32 /dev/sda1 #nvme0n1p1
-fatlabel /dev/sda1 BOOT
-mkswap -L SWAP /dev/sda2 #nvme0n1p2
-swapon /dev/sda2
-mkfs.ext4 -L ROOT /dev/sda3 #nvme0n1p3
-mount /dev/sda3 /mnt
-mkdir -p /mnt/boot
-mkdir -p /mnt/boot/efi
-mount /dev/sda1 /mnt/boot/efi
-pacstrap -K /mnt base linux linux-firmware base-devel 
-genfstab -U /mnt >> /mnt/etc/fstab
-cat > archup2.sh <<EOF
+cfdisk -z /dev/sda #nvme0n1 #da disk brogram
+mkfs.vfat -F32 /dev/sda1 #nvme0n1p1 / your disk
+fatlabel /dev/sda1 BOOT #BOOT label for boot partition 
+mkswap -L SWAP /dev/sda2 #nvme0n1p2 / your disk
+swapon /dev/sda2 #enable swap on swap partition
+mkfs.ext4 -L ROOT /dev/sda3 #nvme0n1p3 / your disk
+mount /dev/sda3 /mnt #mount root directory to root partition
+mkdir -p /mnt/boot #create directory at /mnt/boot -p creates /mnt/ if /mnt/ does not exist, no error if exists.
+mkdir -p /mnt/boot/efi # ^^
+mount /dev/sda1 /mnt/boot/efi #mount EFI partition
+pacstrap -K /mnt base linux linux-firmware base-devel #install linux 
+genfstab -U /mnt >> /mnt/etc/fstab #Generate file system table, so disks automatically mount at boot
+#script part
+cat > archup2.sh <<EOF 
 #!/bin/bash
 ln -sf /usr/share/zoneinfo/Europe/Tallinn /etc/localtime
 hwclock --systohc
